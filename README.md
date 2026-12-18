@@ -195,6 +195,10 @@ Then -->Action of your choice:
 Changelog:
 
 Latest Version:
+**1.7.28**
+- Fix login failing with "503 Service Temporarily Unavailable" from Apple (logged as "Login failed - Check username/password") while browser login still works. Since 11 Dec 2026 Apple requires an extra X-Apple-Frame-Id header on sign-in requests; the plugin now sends it on every Apple authentication request.
+- A 503 from Apple is now reported as a server refusal rather than a wrong username/password.
+
 **1.7.27**
 - Fix Waze distance and time calculations (Waze Error: empty response). Since 30 Sept 2026 Waze blocks any client that does not look like a web browser. The plugin now uses curl_cffi browser impersonation, the same approach as Home Assistant's Waze integration.
 - Indigo installs curl_cffi automatically from the plugin's requirements.txt when the plugin is reloaded. If distance/time still shows unknown, check the Indigo Event Log for a "Requirements" line and reload the plugin once more.

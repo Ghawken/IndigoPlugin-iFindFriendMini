@@ -553,6 +553,11 @@ class PyiCloudService(object):
             except PyiCloudAPIResponseException as e:
                 msg = f"SRP init failed: {e}"
                 LOGGER.debug(msg)
+                # A 5xx here is Apple refusing or failing the request, not a bad
+                # password. Pass it through so the plugin can say so instead of
+                # telling the user to check their username/password.
+                if isinstance(e.code, int) and e.code >= 500:
+                    raise
                 raise PyiCloudFailedLoginException(msg, e) from e
 
             init_resp_data = init_resp.json()
@@ -1105,6 +1110,10 @@ class PyiCloudService(object):
             "X-Apple-OAuth-Response-Mode": "web_message",
             "X-Apple-OAuth-Response-Type": "code",
             "X-Apple-OAuth-State": self.client_id,
+            # Required by Apple since 2026-12-11. Without it idmsa.apple.com answers
+            # every /signin/init with an HTML "503 Service Temporarily Unavailable".
+            # Same value as X-Apple-OAuth-State (matches icloudpd 1.36.2 / iCloud3 3.8.3).
+            "X-Apple-Frame-Id": self.client_id,
             "X-Apple-Widget-Key": self.WIDGET_KEY,
         }
         if overrides:

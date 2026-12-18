@@ -1993,6 +1993,14 @@ class Plugin(indigo.PluginBase):
         except PyiCloudAPIResponseException as e:
             self.logger.debug(u'Login Failed API Response Error.   ' + str(e) + str(e.__dict__))
             self.logger.debug(e)
+            if e.code == 503:
+                self.logger.warn(u"{0:=^130}".format(""))
+                self.logger.warn(u"Apple's sign-in server refused the login request (503 Service Temporarily Unavailable).")
+                self.logger.warn(u"This is not a username/password problem. Apple is either having an outage or has changed what it requires from login requests.")
+                self.logger.warn(u"If this persists for more than an hour, check for a plugin update.")
+                self.logger.warn(u"{0:=^130}".format(""))
+                self.allDevicesOffline()
+                return 1, 'NI'
             if e.code in [450,421,500]:
                 self.logger.info("Error Code 450/421/500 Given: Re-authentication seems to be required.  Reauthenicating now.")
                 self.appleAPI.authenticate(True)
